@@ -1,6 +1,9 @@
 # Personal project specification: keep local and never commit.
 /ASL_Asset_Class_Outperformance_PROJECT_SPEC.md
 
+# Course notes: keep local and never commit.
+/notes/
+
 # Notebook and Python temporary files.
 .ipynb_checkpoints/
 __pycache__/
@@ -16,3 +19,6 @@ venv/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Local agent instructions.
+/AGENTS.md

@@ -6,7 +6,7 @@ The study covers 2010–2025 and frames the problem as multiclass classification
 
 ## Current progress
 
-The notebook validates a fixed daily adjusted-close snapshot, constructs the historical features, labels each week with the following week's best-performing ETF, and exports the weekly dataset. Model training and evaluation are the next steps.
+The notebook validates a fixed daily adjusted-close snapshot, builds and exports the labeled weekly dataset, and compares a majority-class baseline, multinomial logistic regression, and Random Forest. All three use the same expanding validation folds and the same holdout starting October 14, 2022. Training labels must end before the next partition begins.
 
 ## Files
 
@@ -22,11 +22,11 @@ marketdata/                            Source CSV files and documentation
 From the repository folder, install the notebook dependencies and launch Jupyter:
 
 ```bash
-python -m pip install jupyter pandas numpy
+python -m pip install jupyter pandas numpy scikit-learn==1.8.0
 jupyter notebook weekly_asset_dataset.ipynb
 ```
 
-Run all cells in order. The notebook reads the included snapshot, verifies its checksum, and writes the processed dataset to `data/processed/weekly_asset_classes.csv`.
+Run all cells in order. The notebook reads the included snapshot, verifies its checksum, writes `data/processed/weekly_asset_classes.csv`, and displays validation and holdout metrics.
 
 ## Data source
 
