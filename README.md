@@ -6,7 +6,7 @@ The study covers 2010–2025 and frames the problem as multiclass classification
 
 ## Current progress
 
-The notebook validates a fixed daily adjusted-close snapshot, builds and exports the labeled weekly dataset, and compares a majority-class baseline, multinomial logistic regression, and Random Forest. All three use the same expanding validation folds and the same holdout starting October 14, 2022. Training labels must end before the next partition begins.
+The notebook validates a fixed daily adjusted-close snapshot, builds and exports the labeled weekly dataset, and compares a majority-class baseline, multinomial logistic regression, Random Forest, and XGBoost. All four use the same expanding validation folds and the same holdout starting October 14, 2022. Training labels must end before the next partition begins.
 
 ## Files
 
@@ -22,7 +22,7 @@ marketdata/                            Source CSV files and documentation
 From the repository folder, install the notebook dependencies and launch Jupyter:
 
 ```bash
-python -m pip install jupyter pandas numpy scikit-learn==1.8.0
+python -m pip install jupyter pandas numpy scikit-learn==1.8.0 xgboost
 jupyter notebook weekly_asset_dataset.ipynb
 ```
 
