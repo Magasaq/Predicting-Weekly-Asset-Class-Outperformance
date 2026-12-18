@@ -22,3 +22,6 @@ Thumbs.db
 
 # Local agent instructions.
 /AGENTS.md
+
+# Large third-party SPY option chains (about 550 MB); download separately
+data/raw/spy_options/
