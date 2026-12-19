@@ -6,7 +6,9 @@ The study covers 2010–2025 and frames the problem as multiclass classification
 
 ## Current progress
 
-The notebook validates a fixed daily adjusted-close snapshot, builds and exports the labeled weekly dataset, and compares a majority-class baseline, multinomial logistic regression, and Random Forest. All three use the same expanding validation folds and the same holdout starting October 14, 2022. Training labels must end before the next partition begins.
+The notebook validates a fixed daily adjusted-close snapshot, builds and exports the labeled weekly dataset, and compares the majority-class baseline, 20-day momentum, multinomial logistic regression, and Random Forest. All four are scored on the same expanding validation folds and on the holdout starting October 14, 2022.
+
+The walk-forward evaluation adds XGBoost to the four methods and scores all five on identical test weeks in each year from 2015 through December 19, 2025. Each year's training history expands, and logistic regression, Random Forest and XGBoost are tuned on five chronological folds within that history. Training labels must end before the next partition begins. The notebook reports annual and pooled scores, the XGBoost hyperparameters selected each year, and keeps weekly predictions in the date-indexed `walk_forward_predictions` table for later comparisons.
 
 ## Files
 
@@ -22,11 +24,11 @@ marketdata/                            Source CSV files and documentation
 From the repository folder, install the notebook dependencies and launch Jupyter:
 
 ```bash
-python -m pip install jupyter pandas numpy scikit-learn==1.8.0
+python -m pip install jupyter pandas numpy scikit-learn==1.8.0 xgboost==3.4.1
 jupyter notebook weekly_asset_dataset.ipynb
 ```
 
-Run all cells in order. The notebook reads the included snapshot, verifies its checksum, writes `data/processed/weekly_asset_classes.csv`, and displays validation and holdout metrics.
+Run all cells in order. The notebook reads the included snapshot, verifies its checksum, writes `data/processed/weekly_asset_classes.csv`, and displays validation, holdout, and walk-forward metrics.
 
 ## Data source
 
