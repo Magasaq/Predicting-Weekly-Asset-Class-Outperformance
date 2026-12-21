@@ -1,76 +1,57 @@
 # Predicting Weekly Asset-Class Outperformance — and Risk
 
-This project uses weekly data from 2010 to 2025 on three assets:
+**ENSAE Paris · Applied Statistical Learning · 2026–2027**
+Borhen Dahouathi, Margarita Sakoyan, Nada Maslouhi
 
-| Ticker | Asset |
-|---|---|
-| **SPY** | US stocks |
-| **TLT** | long-term US Treasury bonds |
-| **GLD** | gold |
-
-It asks two connected questions.
+We use weekly data from 2010 to 2025 on three ETFs: **SPY** (US stocks), **TLT** (long-term US Treasury bonds) and **GLD** (gold). The project asks two connected questions:
 
 1. **Which asset will earn the most next week?** (the original question)
-2. **How volatile will each asset be next week?** (the question we solved)
+2. **How volatile will each asset be next week?** (the question that turned out to be predictable)
 
-## The story in short
+## What we did, step by step
 
-**1. Winning is (almost) unpredictable.**
-- We compared logistic regression, Random Forest, XGBoost and a neural network (MLP), all tuned honestly on chronological data.
-- None beats simple baselines reliably.
-- More data didn't change this: back to 1971, more than 1,000 features, option-market features, deep networks (CNN, LSTM, Transformer) and reinforcement learning.
-- The winner depends on the *direction* of next week's moves, and direction is close to random.
+The steps follow the order of the written report. Each step points to the notebook where the work was done.
 
-**2. The size of next week's moves is predictable, and it is linked to the winner question.**
-- The asset that moves the most next week is the winner or the loser in about 70% of weeks: the loser 43%, the winner 28%, against 33% by chance.
-- Volatile weeks are also heavy-trading weeks: the correlation between volatility and trading volume is 0.5–0.6.
-- So volatility shows **where the action and the risk are**, even though it does not give the direction.
-- We therefore kept the same assets, weeks and evaluation, and changed the target from *return* to *risk*.
-
-**3. Result: next week's volatility is forecast clearly better than with the standard model.**
-- The benchmark is the HAR model (Corsi, 2009), the standard volatility forecast based on the last day, week and month of volatility.
-- The final model averages two elastic-net regressions on 44 features. It was chosen on the validation period only.
-
-| | SPY | TLT | GLD |
+| Step | What we did | Notebook | Report |
 |---|---|---|---|
-| Error reduction vs HAR, validation (2012–2022) | 27%* | 17%* | 14%* |
-| Error reduction vs HAR, holdout (Oct 2022–2025) | **30%*** | 5% | 9% |
-| R², HAR → final model, holdout | 0.19 → **0.43** | 0.23 → 0.27 | 0.14 → 0.21 |
+| 1. Data | Daily price snapshot turned into weekly price-based features (past returns, volatility, correlations) and the next-week winner label; first holdout comparison of the majority rule, logistic regression and random forest | `weekly_asset_dataset.ipynb` | §2 |
+| 2. Descriptive statistics | Class balance and its change over time (GLD wins 25% of weeks before 2023 and 43% after), persistence of the winner, feature distributions and correlations | `descriptive_stats.ipynb` | §2 |
+| 3. Classifiers and walk-forward | XGBoost on the same holdout; **quarterly** walk-forward from 2013; four-week target; most volatile ETF as a target | `xgboost_walk_forward.ipynb` | §3–4 |
+| 4. Annual walk-forward and extensions | Four classifiers with an **annual** walk-forward 2015–2025 (report Table 2); extra features, outside ETFs and PCA, risk-based ranking, longer horizons, implied volatility, extreme-rank decomposition, training history, other bond and equity ETFs | `01_feature_extension_ablation.ipynb` | §3–4 |
+| 5. Optimized baskets | Fifteen ETFs grouped into equity, fixed-income and commodity baskets with Markowitz weights; the classifiers choose a basket; wealth, trading costs, block bootstrap and Holm correction | `02_portfolio_optimization_and_ml.ipynb` (exploration), `report.ipynb` (final results) | §5–7 |
+| 6. Volatility forecasting | Option-chain features, HAR baseline against penalized, tree, neural and recurrent models; turbulent weeks; Value-at-Risk | `volatility_forecasting.ipynb`, `option_implied_volatility.ipynb` | §4, conclusion |
+| 7. Robustness experiments | Final tuned comparison for the winner question, longer history back to 1971, more than 1,000 features, deep networks, reinforcement learning | `final_model_comparison.ipynb`, `high_dimensional_experiment.ipynb`, `deep_learning_models.ipynb`, `reinforcement_learning_allocation.ipynb` | supporting |
 
-\* 95% block-bootstrap interval excludes zero.
+## Everything in one notebook
 
-- **What drives it:** option prices. The most useful feature is a 7-day implied volatility built from every SPY option quote.
-- **What did not help:** more complex models (Random Forest, XGBoost, MLP, GRU recurrent network) did worse than the regularized linear models. So did Fed-meeting and bond-auction calendars.
-- **Turbulent weeks ahead** (volatility above the asset's usual 80th percentile) are predicted with AUC 0.75–0.89.
+`asset_class_outperformance.ipynb` contains the code behind every table, figure and number of the report, in the order of the report. It contains only what the report uses: the further experiments listed above stay in their own notebooks. Each part comes from the notebook listed beside it:
+
+| Part of the final notebook | Report | Taken from |
+|---|---|---|
+| 1. Data and weekly dataset, Table 1 | §2 | `weekly_asset_dataset.ipynb`, `descriptive_stats.ipynb` |
+| 2. Annual walk-forward with four classifiers, Table 2 | §3, §4.1 | `01_feature_extension_ablation.ipynb` (Part I) |
+| 3. Does additional information help? | §4.2 | `01_feature_extension_ablation.ipynb` (Parts I and IV) |
+| 4. Decomposing the target | §4.3 | `01_feature_extension_ablation.ipynb` (Part VII) |
+| 5. Quarterly refits: robustness check and volatility target | §3.2, §4.4 | `xgboost_walk_forward.ipynb` |
+| 6. Optimized baskets, decision performance and inference | §5–7 | `report.ipynb` |
+
+The separate notebooks stay in the repository and can still be run on their own.
+
+## Main results
+
+- **Winner of next week:** no classifier reliably beats the simple majority rule, whatever the evaluation (holdout, annual or quarterly walk-forward), horizon or feature set. The class frequencies change over time, which makes the task harder.
+- **Baskets:** choosing an optimized basket grows wealth faster than buy-and-hold before costs, but no gain survives trading costs and Holm correction.
+- **Volatility:** next week's volatility is forecast clearly better than with the standard HAR model , and the most volatile ETF is predicted well above the majority rule. The limitation lies in the return signal, not in the learners.
 
 ## How we evaluate
 
-All notebooks use the same evaluation set-up.
-- **Validation:** five expanding chronological folds before 14 October 2022.
-- **Holdout:** 167 weeks after that date, never used for any choice.
-- **No look-ahead:** training labels end before the next period starts.
-- **Tuning:** hyperparameters are chosen inside each training window.
-- **Uncertainty:** differences come with 95% moving-block bootstrap intervals.
-- **Final test:** 2026 data has not been used anywhere. It is kept for a single final test.
+- **No look-ahead:** a training label always ends before the first forecast it is used for.
+- **Chronological validation:** expanding folds, never random shuffling.
+- **Walk-forward:** models are refitted on all past weeks, every year (2015–2025) or every quarter (2013–2025).
+- **Holdout:** the 167 weeks after 14 October 2022, used for the single-split comparisons.
+- **Uncertainty:** block-bootstrap intervals, with Holm correction for the basket tests.
 
 ## Files
-
-**Main notebooks** (read these first)
-
-| Notebook | What it does |
-|---|---|
-| `volatility_forecasting.ipynb` | **Main result.** Link from the winner question to risk; features (including SPY option chains); HAR baseline vs 35 model variants; derived questions; Value-at-Risk and volatility targeting; conclusions |
-| `final_model_comparison.ipynb` | The original winner question: baselines, logistic regression, Random Forest, XGBoost and MLP, tuned by log loss, with confidence intervals |
-| `weekly_asset_dataset.ipynb` | Builds and checks the weekly dataset used everywhere |
-
-**Supporting experiments** (all on the winner question unless noted)
-
-| Notebook | What it tries | Result |
-|---|---|---|
-| `option_implied_volatility.ipynb` | 19 features from implied-volatility indices (VIX, VXTLT, GVZ, …) | No help for the winner; a strong help for the most volatile asset, which led to the risk question |
-| `high_dimensional_experiment.ipynb` | Up to 1,136 features with ridge, elastic net, PCA and random features | No gain from more features |
-| `deep_learning_models.ipynb` | 1-D CNN, LSTM, Transformer, and a 2-D CNN on 72 assets × 60 days | No network beats logistic regression |
-| `reinforcement_learning_allocation.ipynb` | Policy-gradient agent that chooses weekly portfolio weights | No edge over simple portfolios |
 
 **Data**
 
@@ -93,6 +74,8 @@ marketdata/                                  Source price files and documentatio
 The full SPY option chains (about 550 MB) are **not** in the repository. The volatility notebook uses the saved feature file `data/processed/spy_option_chain_features.csv`. To rebuild that file, download the chains into `data/raw/spy_options/` and delete the feature file.
 
 ## How to run
+
+**Everything at once.** Open `asset_class_outperformance.ipynb` from the repository root and run all cells in order. The first cell installs any missing packages. A full run takes a while, since several parts refit many models.
 
 **On Colab.** Open `volatility_forecasting.ipynb` or `final_model_comparison.ipynb` from GitHub and run all cells. They fetch the data from this repository themselves. The volatility notebook takes about 25 minutes on a laptop CPU. The supporting notebooks are easiest to run from a local clone.
 
