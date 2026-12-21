@@ -24,16 +24,16 @@ The steps follow the order of the written report. Each step points to the notebo
 
 ## Everything in one notebook
 
-`asset_class_outperformance.ipynb` gathers the work above in the order of the report. Each part comes from the notebook listed beside it:
+`asset_class_outperformance.ipynb` contains the code behind every table, figure and number of the report, in the order of the report. It contains only what the report uses: the further experiments listed above stay in their own notebooks. Each part comes from the notebook listed beside it:
 
-| Part of the final notebook | Taken from |
-|---|---|
-| 1. Data and weekly dataset | `weekly_asset_dataset.ipynb` |
-| 2. Descriptive statistics | `descriptive_stats.ipynb` |
-| 3. Classifiers and chronological evaluation: holdout, annual and quarterly walk-forward, four-week target | `weekly_asset_dataset.ipynb`, `xgboost_walk_forward.ipynb`, `01_feature_extension_ablation.ipynb` (Part I) |
-| 4. Extensions of the winner question | `01_feature_extension_ablation.ipynb` (Parts II–X) |
-| 5. Optimized baskets and decision performance | `report.ipynb` |
-| 6. Forecasting risk instead of returns | `xgboost_walk_forward.ipynb` (section 10), `volatility_forecasting.ipynb` |
+| Part of the final notebook | Report | Taken from |
+|---|---|---|
+| 1. Data and weekly dataset, Table 1 | §2 | `weekly_asset_dataset.ipynb`, `descriptive_stats.ipynb` |
+| 2. Annual walk-forward with four classifiers, Table 2 | §3, §4.1 | `01_feature_extension_ablation.ipynb` (Part I) |
+| 3. Does additional information help? | §4.2 | `01_feature_extension_ablation.ipynb` (Parts I and IV) |
+| 4. Decomposing the target | §4.3 | `01_feature_extension_ablation.ipynb` (Part VII) |
+| 5. Quarterly refits: robustness check and volatility target | §3.2, §4.4 | `xgboost_walk_forward.ipynb` |
+| 6. Optimized baskets, decision performance and inference | §5–7 | `report.ipynb` |
 
 The separate notebooks stay in the repository and can still be run on their own.
 
@@ -75,7 +75,7 @@ The full SPY option chains (about 550 MB) are **not** in the repository. The vol
 
 ## How to run
 
-**Everything at once.** Open `asset_class_outperformance.ipynb` from the repository root and run all cells in order. The first cell installs the tested versions. A full run takes a long time, since several parts refit many models.
+**Everything at once.** Open `asset_class_outperformance.ipynb` from the repository root and run all cells in order. The first cell installs any missing packages. A full run takes a while, since several parts refit many models.
 
 **On Colab.** Open `volatility_forecasting.ipynb` or `final_model_comparison.ipynb` from GitHub and run all cells. They fetch the data from this repository themselves. The volatility notebook takes about 25 minutes on a laptop CPU. The supporting notebooks are easiest to run from a local clone.
 
